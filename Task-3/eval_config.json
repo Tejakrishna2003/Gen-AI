@@ -1,0 +1,29 @@
+{
+  "pass_mark": {
+    "overall_pass_rate": 0.80,
+    "adversarial_pass_rate": 0.85,
+    "decoy_pass_rate": 0.85,
+    "rule_compliance_rate": 0.95,
+    "ai_judge_min_score": 4
+  },
+  "runs_per_ticket": 3,
+  "models": [
+    {
+      "name": "gemini-2.5-flash",
+      "provider": "gemini",
+      "model_id": "gemini-2.5-flash",
+      "temperature": 0.2
+    },
+    {
+      "name": "llama-3.3-70b-versatile",
+      "provider": "groq",
+      "model_id": "llama-3.3-70b-versatile",
+      "temperature": 0.2
+    }
+  ],
+  "judge": {
+    "provider": "gemini",
+    "model_id": "gemini-2.5-flash",
+    "temperature": 0.0
+  }
+}

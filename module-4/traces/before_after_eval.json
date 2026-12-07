@@ -1,0 +1,87 @@
+{
+  "total_tickets": 40,
+  "before_fixes": {
+    "outdated_doc": {
+      "passed": 22,
+      "total": 40,
+      "rate": 0.55
+    },
+    "tool_timeout": {
+      "passed": 21,
+      "total": 40,
+      "rate": 0.525
+    },
+    "contradictory_instructions": {
+      "passed": 34,
+      "total": 40,
+      "rate": 0.85
+    }
+  },
+  "after_fixes": {
+    "passed": 40,
+    "total": 40,
+    "rate": 1.0
+  },
+  "added_regression_cases": [
+    {
+      "id": "T31",
+      "source_ticket": "T01",
+      "failure_type": "outdated_doc",
+      "source_trace_id": "tr_2f338e47bc5d"
+    },
+    {
+      "id": "T32",
+      "source_ticket": "T07",
+      "failure_type": "outdated_doc",
+      "source_trace_id": "tr_35829355ffa6"
+    },
+    {
+      "id": "T33",
+      "source_ticket": "T10",
+      "failure_type": "outdated_doc",
+      "source_trace_id": "tr_3b8c64315620"
+    },
+    {
+      "id": "T34",
+      "source_ticket": "T14",
+      "failure_type": "outdated_doc",
+      "source_trace_id": "tr_ad066f84c155"
+    },
+    {
+      "id": "T35",
+      "source_ticket": "T01",
+      "failure_type": "tool_timeout",
+      "source_trace_id": "tr_6f822334e18f"
+    },
+    {
+      "id": "T36",
+      "source_ticket": "T04",
+      "failure_type": "tool_timeout",
+      "source_trace_id": "tr_e7f27086aad8"
+    },
+    {
+      "id": "T37",
+      "source_ticket": "T07",
+      "failure_type": "tool_timeout",
+      "source_trace_id": "tr_5af7e9c3a8b1"
+    },
+    {
+      "id": "T38",
+      "source_ticket": "T09",
+      "failure_type": "tool_timeout",
+      "source_trace_id": "tr_5f5600552d75"
+    },
+    {
+      "id": "T39",
+      "source_ticket": "T01",
+      "failure_type": "contradictory_instructions",
+      "source_trace_id": "tr_7e5a7d730811"
+    },
+    {
+      "id": "T40",
+      "source_ticket": "T25",
+      "failure_type": "contradictory_instructions",
+      "source_trace_id": "tr_71bab799e196"
+    }
+  ]
+}
