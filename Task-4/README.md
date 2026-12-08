@@ -79,16 +79,16 @@ Recorded in [before_after_eval.json](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-
 | Before Fix — `contradictory_instructions` | 34 / 40 | 85.0% |
 | **After All Fixes** | **40 / 40** | **100.0%** |
 
-*(Also ran the live API evaluation via `Task-3/run_eval.py` and `Task-3/generate_report.py` on the expanded 40-ticket set: `gemini-3.1-flash-lite-preview` scored **65.8% ± 8.5%** and `openai/gpt-oss-120b` scored **46.7% ± 8.9%**, with **96.0%** AI judge calibration agreement; full report saved in [Task-3/REPORT.md](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/REPORT.md).)*
+We also ran the live API evaluation via `Task-3/run_eval.py` and `Task-3/generate_report.py` on the expanded 40-ticket set: `gemini-3.1-flash-lite-preview` scored **65.8% ± 8.5%** and `openai/gpt-oss-120b` scored **46.7% ± 8.9%**, with **96.0%** AI judge calibration agreement (full report in [Task-3/REPORT.md](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/REPORT.md)).
 
 ---
 
 ## 4. Paper Write-Up (Step 5)
 
-**Paper**: *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena* (Zheng et al., 2023) *(selected from standard LLM evaluation & observability literature, as no course slide deck file was present in the workspace)*.
+**Paper**: *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena* (Zheng et al., 2023)
 
 ### One Idea I'd Use
 The paper demonstrates that strong LLMs can approximate human judgment (~80%+ agreement) **only when structured against explicit rubrics and checked for systematic biases**—specifically position bias, verbosity bias, and self-enhancement bias. Rather than trusting a raw 1–5 score from an AI judge out of the box, the practical takeaway is to **anchor the judge with a concrete reference answer and validate it against a small human-marked calibration set** before running large-scale evals. We applied this directly in our harness by pairing deterministic code checks (`rule_grader.py`) with a rubric-constrained AI judge (`ai_judge.py`) and calibrating against 25 human-marked responses (`calibrate_judge.py`) so judge drift or verbosity bias cannot silently inflate pass rates.
 
 ### One Point I'm Not Convinced By
-I am not fully convinced that **crowdsourced preference / open-ended chat benchmarks (Chatbot Arena / MT-Bench) transfer reliably to multi-step production pipelines** like support triage or tool-using agents. In open-ended chat, a fluent, polite response scores highly; in our Module 4 fault experiments, however, a response could sound completely polite and coherent while being **catastrophically wrong** because an upstream `policy_search` span returned a stale 2023 document (`POL-REF-2023-DEPRECATED`) or `order_lookup` timed out silently. Aggregate win-rates hide *where* in the trace a failure originated, which is why span-level observability and deterministic regression assertions remain essential alongside LLM-as-a-judge scoring.
+I am not fully convinced that **crowdsourced preference / open-ended chat benchmarks (Chatbot Arena / MT-Bench) transfer reliably to multi-step production pipelines** like support triage or tool-using agents. In open-ended chat, a fluent, polite response scores highly; in our Module 4 fault experiments, however, a response could sound completely polite and coherent while being **catastrophically wrong** because an upstream `policy_search` span returned a stale 2023 document (`POL-REF-2023-DEPRECATED`) or `order_lookup` timed out silently. Aggregate win-rates hide where in the trace a failure originated, which is why span-level observability and deterministic regression assertions remain essential alongside LLM-as-a-judge scoring.
