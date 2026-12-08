@@ -5,7 +5,7 @@ from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Task-3"))
-sys.path.insert(0, str(ROOT / "module-4"))
+sys.path.insert(0, str(ROOT / "Task-4"))
 
 from graders.rule_grader import grade_rule_based
 from pipeline import run_pipeline
@@ -58,7 +58,7 @@ def run_suite(tickets: List[Dict[str, Any]], fault: Optional[str], out_file: Pat
 
 def main() -> None:
     tickets = json.loads((ROOT / "Task-3" / "data" / "tickets.json").read_text(encoding="utf-8"))
-    traces_dir = ROOT / "module-4" / "traces"
+    traces_dir = ROOT / "Task-4" / "traces"
 
     experiments = [
         ("baseline", None, traces_dir / "baseline_30_traces.jsonl"),
@@ -77,7 +77,7 @@ def main() -> None:
             f"retries={res['total_retries']} | errors={res['error_traces']}"
         )
 
-    out_summary = ROOT / "module-4" / "traces" / "experiment_summary.json"
+    out_summary = ROOT / "Task-4" / "traces" / "experiment_summary.json"
     out_summary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"\nSaved experiment summary to {out_summary}")
 

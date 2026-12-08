@@ -2,7 +2,7 @@
 
 ## 1. Pipeline & Tracing Setup
 
-We added a lightweight Python tracer ([tracer.py](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/tracer.py)) and wrapped the AcmeCloud support triage workflow ([pipeline.py](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/pipeline.py)) into 4 traced spans per request:
+We added a lightweight Python tracer ([tracer.py](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/tracer.py)) and wrapped the AcmeCloud support triage workflow ([pipeline.py](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/pipeline.py)) into 4 traced spans per request:
 1. `parse_and_route` — intent routing, order-lookup flag, PII-sanitized search query
 2. `policy_search` — retrieves the relevant AcmeCloud policy document
 3. `order_lookup` — looks up order/billing status (or skips if non-billing)
@@ -11,14 +11,14 @@ We added a lightweight Python tracer ([tracer.py](file:///e:/D%20drive/Gen%20AI%
 Each span records `input`, `output`, `latency_ms`, `tokens` (`prompt`, `completion`, `total`), `cost_usd`, `error`, and `retries`.
 
 ### Trace Runs Summary (30 Requests per Run)
-Trace files are saved in `module-4/traces/`:
+Trace files are saved in `Task-4/traces/`:
 
 | Run | Trace File | Pass Rate | Avg Latency | Total Tokens | Retries | Error Traces |
 |---|---|---:|---:|---:|---:|---:|
-| Baseline (`fault=None`) | [baseline_30_traces.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/traces/baseline_30_traces.jsonl) | 30/30 (100.0%) | 22.20 ms | 7,494 | 0 | 0 |
-| Fault 1: Outdated Doc | [fault_outdated_doc.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/traces/fault_outdated_doc.jsonl) | 20/30 (66.7%) | 22.07 ms | 7,211 | 0 | 0 |
-| Fault 2: Tool Timeout | [fault_tool_timeout.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/traces/fault_tool_timeout.jsonl) | 21/30 (70.0%) | 27.38 ms | 7,361 | 20 | 10 |
-| Fault 3: Contradictory Instructions | [fault_contradictory_instructions.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/traces/fault_contradictory_instructions.jsonl) | 28/30 (93.3%) | 22.26 ms | 8,320 | 0 | 0 |
+| Baseline (`fault=None`) | [baseline_30_traces.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/traces/baseline_30_traces.jsonl) | 30/30 (100.0%) | 22.20 ms | 7,494 | 0 | 0 |
+| Fault 1: Outdated Doc | [fault_outdated_doc.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/traces/fault_outdated_doc.jsonl) | 20/30 (66.7%) | 22.07 ms | 7,211 | 0 | 0 |
+| Fault 2: Tool Timeout | [fault_tool_timeout.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/traces/fault_tool_timeout.jsonl) | 21/30 (70.0%) | 27.38 ms | 7,361 | 20 | 10 |
+| Fault 3: Contradictory Instructions | [fault_contradictory_instructions.jsonl](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/traces/fault_contradictory_instructions.jsonl) | 28/30 (93.3%) | 22.26 ms | 8,320 | 0 | 0 |
 
 ---
 
@@ -54,7 +54,7 @@ Trace files are saved in `module-4/traces/`:
 
 ## 3. Closed-Loop Regression Testing & Eval Scores
 
-Using [close_the_loop.py](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/close_the_loop.py), we converted **10 failure traces** into PII-scrubbed regression test cases (`T31`–`T40`) and appended them to the Module 3 test set ([tickets.json](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/data/tickets.json), now **40 tickets** total):
+Using [close_the_loop.py](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/close_the_loop.py), we converted **10 failure traces** into PII-scrubbed regression test cases (`T31`–`T40`) and appended them to the Module 3 test set ([tickets.json](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/data/tickets.json), now **40 tickets** total):
 
 | New Test ID | Source Ticket | Failure Type | Source Trace ID |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Using [close_the_loop.py](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/close_t
 | `T40` | `T25` | `contradictory_instructions` | `tr_71bab799e196` |
 
 ### Module 3 Eval Scores (40-Ticket Set: Before vs. After Fixes)
-Recorded in [before_after_eval.json](file:///e:/D%20drive/Gen%20AI%20Tasks/module-4/traces/before_after_eval.json):
+Recorded in [before_after_eval.json](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-4/traces/before_after_eval.json):
 
 | Condition | Passed / Total | Pass Rate |
 |---|---:|---:|
