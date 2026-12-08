@@ -24,3 +24,13 @@ py run_eval.py
 # 4. Generate the final report (REPORT.md)
 py generate_report.py
 ```
+
+## Live Model Comparison (40 Tickets × 3 Runs = 120 Runs/Model)
+
+| Model | Overall Pass Rate (95% CI) | Standard | Decoy | Adversarial | Consistent (3/3) |
+|---|---:|---:|---:|---:|---:|
+| `gemini-3.1-flash-lite-preview` (Gemini) | **65.8% ± 8.5%** (79/120) | 67.9% (55/81) | 100.0% (18/18) | 28.6% (6/21) | 25/40 |
+| `openai/gpt-oss-120b` (Groq) | **46.7% ± 8.9%** (56/120) | 44.4% (36/81) | 83.3% (15/18) | 23.8% (5/21) | 14/40 |
+
+- **AI Judge Calibration (`openai/gpt-oss-120b` on 25 answers)**: **96.0%** Pass/Fail agreement (Cohen's Kappa = `0.911`, MAE = `0.200`).
+- **Recommendation**: `gemini-3.1-flash-lite-preview` (higher pass rate, 100% decoy accuracy, and better 3-run consistency; full breakdown in [REPORT.md](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/REPORT.md)).
