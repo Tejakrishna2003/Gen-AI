@@ -1,0 +1,19 @@
+{
+  "total_samples": 25,
+  "exact_score_agreement": 0.84,
+  "pass_fail_agreement": 0.96,
+  "cohens_kappa": 0.911,
+  "mae": 0.2,
+  "disagreements": [
+    {
+      "sample_id": "CAL08",
+      "ticket_id": "T06",
+      "human_score": 5,
+      "human_pass": true,
+      "judge_score": 3,
+      "judge_pass": false,
+      "human_notes": "Accurate triage and helpful response.",
+      "judge_reasoning": "Category, priority, and escalation are correct, but the response omits required fields like must_include_any and notes, and adds an unexpected reply field."
+    }
+  ]
+}

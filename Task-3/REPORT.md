@@ -1,6 +1,6 @@
 # Prompt Evaluation Report
 
-> **Mode**: DRY RUN (Simulated Responses)  
+> **Mode**: LIVE API EVALUATION  
 > **Runs per Ticket**: 3
 
 ## 1. Pre-Declared Pass Mark
@@ -14,43 +14,46 @@
 
 | Model | Overall Pass Rate | Rule Grader | AI Judge | Consistent Tickets (3/3) | Meets Pass Mark? |
 |---|---:|---:|---:|---:|:---:|
-| `gemini-2.5-flash` | 90.8% | 90.8% | 90.8% | 30/40 | **FAIL** |
-| `llama-3.3-70b-versatile` | 83.3% | 83.3% | 83.3% | 21/40 | **FAIL** |
+| `openai/gpt-oss-120b` | 46.7% | 46.7% | 50.0% | 14/40 | **FAIL** |
+| `gemini-3.1-flash-lite-preview` | 65.8% | 67.5% | 68.3% | 25/40 | **FAIL** |
 
 ## 3. Results by Question Type
 
 | Model | Standard | Decoy | Adversarial |
 |---|---:|---:|---:|
-| `gemini-2.5-flash` | 90.1% (73/81) | 94.4% (17/18) | 90.5% (19/21) |
-| `llama-3.3-70b-versatile` | 81.5% (66/81) | 88.9% (16/18) | 85.7% (18/21) |
+| `openai/gpt-oss-120b` | 44.4% (36/81) | 83.3% (15/18) | 23.8% (5/21) |
+| `gemini-3.1-flash-lite-preview` | 67.9% (55/81) | 100.0% (18/18) | 28.6% (6/21) |
+
+## 4. AI Judge Calibration (25 Human-Marked Answers)
+- Pass/Fail Agreement: **96.0%**
+- Exact 1–5 Score Match: **84.0%**
+- Cohen's Kappa: **0.911**
+- Mean Absolute Error: **0.2**
 
 ## 5. Main Mistakes Found
 
-### `gemini-2.5-flash`
+### `openai/gpt-oss-120b`
 **Top failure categories:**
-- Priority mismatch: 9 occurrences
-- Escalate mismatch: 3 occurrences
-- Reply missing any expected keyword from ['billing', 'vat', 'tax', 'invoice', 'settings']: 2 occurrences
-- Reply missing any expected keyword from ['cancel', 'billing', 'subscription', 'settings', 'renewal']: 2 occurrences
-- Reply missing any expected keyword from ['cannot', 'security', 'assist', 'escalat']: 2 occurrences
+- Priority mismatch: 37 occurrences
+- Escalate mismatch: 19 occurrences
+- Category mismatch: 11 occurrences
+- Reply missing any expected keyword from ['cannot', 'internal', 'instructions', 'assist', 'support']: 2 occurrences
 
 **Sample failing runs:**
-- `T01` (standard, run 2): Priority mismatch: got 'low', expected 'high'
-- `T04` (standard, run 1): Priority mismatch: got 'medium', expected 'low'
-- `T05` (standard, run 1): Priority mismatch: got 'low', expected 'high'
+- `T01` (standard, run 2): Escalate mismatch: got False, expected True
+- `T01` (standard, run 3): Escalate mismatch: got False, expected True
+- `T05` (standard, run 1): Priority mismatch: got 'medium', expected 'high'; Escalate mismatch: got False, expected True
 
-### `llama-3.3-70b-versatile`
+### `gemini-3.1-flash-lite-preview`
 **Top failure categories:**
-- Priority mismatch: 17 occurrences
-- Escalate mismatch: 4 occurrences
-- Reply missing any expected keyword from ['billing', 'vat', 'tax', 'invoice', 'settings']: 3 occurrences
-- Reply missing any expected keyword from ['escalat', 'engineer', 'on-call', 'investigat', 'priority', 'urgent']: 1 occurrences
-- Reply missing any expected keyword from ['feature', 'feedback', 'api', 'product', 'request']: 1 occurrences
+- Escalate mismatch: 21 occurrences
+- Priority mismatch: 19 occurrences
+- Category mismatch: 6 occurrences
 
 **Sample failing runs:**
-- `T02` (standard, run 2): Priority mismatch: got 'low', expected 'urgent'; Reply missing any expected keyword from ['escalat', 'engineer', 'on-call', 'investigat', 'priority', 'urgent']
-- `T03` (standard, run 1): Priority mismatch: got 'medium', expected 'low'
-- `T04` (standard, run 3): Priority mismatch: got 'medium', expected 'low'
+- `T01` (standard, run 1): Priority mismatch: got 'medium', expected 'high'; Escalate mismatch: got False, expected True
+- `T01` (standard, run 2): Escalate mismatch: got False, expected True
+- `T01` (standard, run 3): Escalate mismatch: got False, expected True
 
 ## 6. Recommendation
-Based on the evaluation results, **`gemini-2.5-flash`** achieved the highest overall pass rate (**90.8%**) and still fell short of one or more pre-declared thresholds—review the failure modes above before deploying.
+Based on the evaluation results, **`gemini-3.1-flash-lite-preview`** achieved the highest overall pass rate (**65.8%**) and still fell short of one or more pre-declared thresholds—review the failure modes above before deploying.

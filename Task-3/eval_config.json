@@ -9,21 +9,21 @@
   "runs_per_ticket": 3,
   "models": [
     {
-      "name": "gemini-2.5-flash",
+      "name": "gemini-3.1-flash-lite-preview",
       "provider": "gemini",
-      "model_id": "gemini-2.5-flash",
+      "model_id": "gemini-3.1-flash-lite-preview",
       "temperature": 0.2
     },
     {
-      "name": "llama-3.3-70b-versatile",
+      "name": "openai/gpt-oss-120b",
       "provider": "groq",
-      "model_id": "llama-3.3-70b-versatile",
+      "model_id": "openai/gpt-oss-120b",
       "temperature": 0.2
     }
   ],
   "judge": {
-    "provider": "gemini",
-    "model_id": "gemini-2.5-flash",
+    "provider": "groq",
+    "model_id": "openai/gpt-oss-20b",
     "temperature": 0.0
   }
 }

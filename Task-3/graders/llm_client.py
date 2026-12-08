@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -29,7 +30,7 @@ def call_llm(
     system_prompt: str,
     user_prompt: str,
     temperature: float = 0.2,
-    max_retries: int = 3,
+    max_retries: int = 6,
 ) -> str:
     """Call Gemini (Google AI Studio) or Groq REST API with basic retry/backoff."""
     load_env()
@@ -44,15 +45,22 @@ def call_llm(
             raise ValueError(f"Unsupported provider: {provider}")
         except urllib.error.HTTPError as err:
             body = err.read().decode("utf-8", errors="replace")
-            if err.code in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
+            if err.code == 429 and attempt < max_retries - 1:
+                m = re.search(r'"retryDelay"\s*:\s*"(\d+)s"', body)
+                if m and int(m.group(1)) > 120:
+                    raise RuntimeError(f"{provider} daily quota exhausted (retryDelay={m.group(1)}s): {body}") from err
+                wait_s = min(65, int(m.group(1)) + 2) if m else min(60, 15 * (attempt + 1))
+                time.sleep(wait_s)
+                continue
+            if err.code in (500, 502, 503, 504) and attempt < max_retries - 1:
                 time.sleep(2 ** attempt + 1)
                 continue
             raise RuntimeError(f"{provider} HTTP {err.code}: {body}") from err
-        except urllib.error.URLError as err:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
             if attempt < max_retries - 1:
                 time.sleep(2 ** attempt + 1)
                 continue
-            raise RuntimeError(f"{provider} network error: {err}") from err
+            raise RuntimeError(f"{provider} transient error: {err}") from err
 
     raise RuntimeError(f"Failed after {max_retries} attempts")
 
@@ -74,10 +82,13 @@ def _call_gemini(model_id: str, system_prompt: str, user_prompt: str, temperatur
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "PromptEvalHarness/1.0",
+        },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    with urllib.request.urlopen(req, timeout=25) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     candidates = data.get("candidates", [])
     if not candidates:
@@ -106,10 +117,11 @@ def _call_groq(model_id: str, system_prompt: str, user_prompt: str, temperature:
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            "User-Agent": "PromptEvalHarness/1.0",
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    with urllib.request.urlopen(req, timeout=25) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     choices = data.get("choices", [])
     if not choices:

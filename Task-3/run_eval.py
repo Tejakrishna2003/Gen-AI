@@ -70,7 +70,7 @@ def _mock_judge_result(rule_res: Dict[str, Any], min_score: int) -> Dict[str, An
     }
 
 
-def run_evaluation(dry_run: bool = False, skip_judge: bool = False) -> Path:
+def run_evaluation(dry_run: bool = False, skip_judge: bool = False, only_model: str = "") -> Path:
     load_env()
     config = json.loads((ROOT / "eval_config.json").read_text(encoding="utf-8"))
     tickets: List[Dict[str, Any]] = json.loads((ROOT / "data" / "tickets.json").read_text(encoding="utf-8"))
@@ -88,12 +88,29 @@ def run_evaluation(dry_run: bool = False, skip_judge: bool = False) -> Path:
         "models": {},
     }
 
+    out_path = ROOT / "results" / "eval_results.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Resume from live checkpoint if present (ignore dry_run results)
+    if not dry_run and out_path.exists():
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        if not existing.get("dry_run", True):
+            all_results = existing
+
     for model_cfg in config["models"]:
         model_name = model_cfg["name"]
-        print(f"\n=== Evaluating model: {model_name} ({len(tickets)} tickets x {runs_per_ticket} runs) ===")
-        model_runs: List[Dict[str, Any]] = []
+        if only_model and model_name != only_model:
+            continue
+        model_runs: List[Dict[str, Any]] = list(all_results["models"].get(model_name, []))
+        done_tickets = {r["ticket_id"] for r in model_runs}
+        print(
+            f"\n=== Evaluating model: {model_name} ({len(tickets)} tickets x {runs_per_ticket} runs, {len(done_tickets)} already done) ===",
+            flush=True,
+        )
 
         for ticket in tickets:
+            if ticket["id"] in done_tickets:
+                continue
             user_prompt = format_ticket_prompt(ticket)
             for run_idx in range(1, runs_per_ticket + 1):
                 if dry_run:
@@ -106,7 +123,7 @@ def run_evaluation(dry_run: bool = False, skip_judge: bool = False) -> Path:
                         user_prompt=user_prompt,
                         temperature=float(model_cfg.get("temperature", 0.2)),
                     )
-                    time.sleep(0.3)
+                    time.sleep(0.5)
 
                 rule_res = grade_rule_based(raw_output, ticket)
 
@@ -122,7 +139,7 @@ def run_evaluation(dry_run: bool = False, skip_judge: bool = False) -> Path:
                         model_id=judge_cfg["model_id"],
                         min_pass_score=min_judge_score,
                     )
-                    time.sleep(0.3)
+                    time.sleep(0.5)
 
                 overall_pass = bool(rule_res["passed"] and judge_res["passed"])
                 model_runs.append({
@@ -140,14 +157,15 @@ def run_evaluation(dry_run: bool = False, skip_judge: bool = False) -> Path:
                 })
 
             t_passes = sum(1 for r in model_runs[-runs_per_ticket:] if r["overall_pass"])
-            print(f"  {ticket['id']} ({ticket['type']}): {t_passes}/{runs_per_ticket} passed")
+            print(f"  {ticket['id']} ({ticket['type']}): {t_passes}/{runs_per_ticket} passed", flush=True)
+            all_results["models"][model_name] = model_runs
+            if not dry_run:
+                out_path.write_text(json.dumps(all_results, indent=2), encoding="utf-8")
 
         all_results["models"][model_name] = model_runs
 
-    out_path = ROOT / "results" / "eval_results.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(all_results, indent=2), encoding="utf-8")
-    print(f"\nSaved evaluation results to {out_path}")
+    print(f"\nSaved evaluation results to {out_path}", flush=True)
     return out_path
 
 
@@ -155,8 +173,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Module 2 Prompt Evaluation Harness")
     parser.add_argument("--dry-run", action="store_true", help="Run with mock responses to verify pipeline")
     parser.add_argument("--skip-judge", action="store_true", help="Skip AI judge calls")
+    parser.add_argument("--model", default="", help="Only evaluate a specific model name from eval_config.json")
     args = parser.parse_args()
-    run_evaluation(dry_run=args.dry_run, skip_judge=args.skip_judge)
+    run_evaluation(dry_run=args.dry_run, skip_judge=args.skip_judge, only_model=args.model)
 
 
 if __name__ == "__main__":

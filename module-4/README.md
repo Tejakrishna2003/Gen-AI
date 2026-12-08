@@ -79,7 +79,7 @@ Recorded in [before_after_eval.json](file:///e:/D%20drive/Gen%20AI%20Tasks/modul
 | Before Fix — `contradictory_instructions` | 34 / 40 | 85.0% |
 | **After All Fixes** | **40 / 40** | **100.0%** |
 
-*(Also re-ran `Task-3/run_eval.py --dry-run` and `Task-3/generate_report.py` on the expanded 40-ticket set; updated report saved in [Task-3/REPORT.md](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/REPORT.md).)*
+*(Also ran the live API evaluation via `Task-3/run_eval.py` and `Task-3/generate_report.py` on the expanded 40-ticket set: `gemini-3.1-flash-lite-preview` scored **65.8% ± 8.5%** and `openai/gpt-oss-120b` scored **46.7% ± 8.9%**, with **96.0%** AI judge calibration agreement; full report saved in [Task-3/REPORT.md](file:///e:/D%20drive/Gen%20AI%20Tasks/Task-3/REPORT.md).)*
 
 ---
 
